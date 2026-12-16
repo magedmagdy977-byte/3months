@@ -103,12 +103,15 @@ const getSimplifiedRevisionsText = (revisionText?: string): string => {
 /**
  * Custom thin-stroke technical architectural icons matching the simplified infographic aesthetic
  */
-const ScopeIcon: React.FC<{ id: string }> = ({ id }) => {
+const ScopeIcon: React.FC<{ id: string; compact?: boolean }> = ({ id, compact = false }) => {
   const stroke = '#2C3E4C';
+  const sizeClass = compact
+    ? 'w-7 h-7 print:w-6 print:h-6'
+    : 'w-8 h-8 print:w-7 print:h-7';
   switch (id) {
     case 'survey':
       return (
-        <svg viewBox="0 0 40 40" className="w-9 h-9 print:w-8 print:h-8" fill="none" stroke={stroke} strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round">
+        <svg viewBox="0 0 40 40" className={sizeClass} fill="none" stroke={stroke} strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round">
           <rect x="14" y="6" width="12" height="7" rx="1.5" />
           <line x1="20" y1="6" x2="20" y2="4" />
           <circle cx="20" cy="9.5" r="1.5" />
@@ -121,7 +124,7 @@ const ScopeIcon: React.FC<{ id: string }> = ({ id }) => {
       );
     case 'architectural':
       return (
-        <svg viewBox="0 0 40 40" className="w-9 h-9 print:w-8 print:h-8" fill="none" stroke={stroke} strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round">
+        <svg viewBox="0 0 40 40" className={sizeClass} fill="none" stroke={stroke} strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round">
           <rect x="7" y="7" width="26" height="26" rx="1.5" />
           <line x1="19" y1="7" x2="19" y2="20" />
           <line x1="7" y1="20" x2="15" y2="20" />
@@ -134,7 +137,7 @@ const ScopeIcon: React.FC<{ id: string }> = ({ id }) => {
       );
     case 'structural':
       return (
-        <svg viewBox="0 0 40 40" className="w-9 h-9 print:w-8 print:h-8" fill="none" stroke={stroke} strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round">
+        <svg viewBox="0 0 40 40" className={sizeClass} fill="none" stroke={stroke} strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round">
           <polygon points="8,14 22,7 32,12 18,19" />
           <polyline points="8,14 8,17.5 14,20.5 14,27.5 8,24.5 8,28 18,33 32,26 32,22.5 26,19.5" />
           <line x1="18" y1="19" x2="18" y2="22.5" />
@@ -147,13 +150,13 @@ const ScopeIcon: React.FC<{ id: string }> = ({ id }) => {
       );
     case 'electrical':
       return (
-        <svg viewBox="0 0 40 40" className="w-9 h-9 print:w-8 print:h-8" fill="none" stroke={stroke} strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round">
+        <svg viewBox="0 0 40 40" className={sizeClass} fill="none" stroke={stroke} strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round">
           <polygon points="22,6 10,22 19,22 16.5,34 30,17 20.5,17" />
         </svg>
       );
     case 'hvac':
       return (
-        <svg viewBox="0 0 40 40" className="w-9 h-9 print:w-8 print:h-8" fill="none" stroke={stroke} strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round">
+        <svg viewBox="0 0 40 40" className={sizeClass} fill="none" stroke={stroke} strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round">
           <circle cx="20" cy="20" r="13.5" />
           <circle cx="20" cy="20" r="3" />
           <path d="M20 17 C18.5 11.5 23 8.5 25.5 11.5 C27 13.5 24 16.5 22.5 18" />
@@ -163,7 +166,7 @@ const ScopeIcon: React.FC<{ id: string }> = ({ id }) => {
       );
     case 'plumbing':
       return (
-        <svg viewBox="0 0 40 40" className="w-9 h-9 print:w-8 print:h-8" fill="none" stroke={stroke} strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round">
+        <svg viewBox="0 0 40 40" className={sizeClass} fill="none" stroke={stroke} strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round">
           <rect x="8" y="29" width="11" height="3.5" rx="1" />
           <rect x="29" y="8" width="3.5" height="11" rx="1" />
           <path d="M10.5 29 V17.5 C10.5 13 13.5 10.5 18 10.5 H29" />
@@ -173,7 +176,7 @@ const ScopeIcon: React.FC<{ id: string }> = ({ id }) => {
       );
     case 'buildingLicense':
       return (
-        <svg viewBox="0 0 40 40" className="w-9 h-9 print:w-8 print:h-8" fill="none" stroke={stroke} strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round">
+        <svg viewBox="0 0 40 40" className={sizeClass} fill="none" stroke={stroke} strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round">
           <rect x="9" y="6" width="22" height="27" rx="2.5" />
           <line x1="14" y1="12" x2="26" y2="12" />
           <line x1="14" y1="16.5" x2="26" y2="16.5" />
@@ -184,14 +187,14 @@ const ScopeIcon: React.FC<{ id: string }> = ({ id }) => {
       );
     case 'civilDefense':
       return (
-        <svg viewBox="0 0 40 40" className="w-9 h-9 print:w-8 print:h-8" fill="none" stroke={stroke} strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round">
+        <svg viewBox="0 0 40 40" className={sizeClass} fill="none" stroke={stroke} strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round">
           <path d="M20 6 L31 10.5 V19.5 C31 26.5 26.2 31.8 20 34 C13.8 31.8 9 26.5 9 19.5 V10.5 L20 6 Z" />
           <path d="M20 13 C22.5 16 24 18.2 24 20.5 C24 22.8 22.2 24.5 20 24.5 C17.8 24.5 16 22.8 16 20.5 C16 18.2 17.5 16 20 13 Z" />
         </svg>
       );
     case 'supervision':
       return (
-        <svg viewBox="0 0 40 40" className="w-9 h-9 print:w-8 print:h-8" fill="none" stroke={stroke} strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round">
+        <svg viewBox="0 0 40 40" className={sizeClass} fill="none" stroke={stroke} strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round">
           <path d="M8 24 H32 V26.5 C32 27.5 31 28 30 28 H10 C9 28 8 27.5 8 26.5 V24 Z" />
           <path d="M11 24 V19 C11 14 15 10.5 20 10.5 C25 10.5 29 14 29 19 V24" />
           <line x1="20" y1="10.5" x2="20" y2="20" />
@@ -201,7 +204,7 @@ const ScopeIcon: React.FC<{ id: string }> = ({ id }) => {
       );
     default:
       return (
-        <svg viewBox="0 0 40 40" className="w-9 h-9 print:w-8 print:h-8" fill="none" stroke={stroke} strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round">
+        <svg viewBox="0 0 40 40" className={sizeClass} fill="none" stroke={stroke} strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round">
           <rect x="8" y="8" width="24" height="24" rx="3" />
           <polyline points="14.5,20.5 18.5,24.5 26,16" />
         </svg>
@@ -408,20 +411,29 @@ export const SimplifiedQuotationView: React.FC<SimplifiedQuotationViewProps> = (
 
   const currentYear = (clientInfo.date || '').split('-')[0] || '2026';
 
-  // Grid columns logic for Scope of Work
+  // Balanced row splitting for Scope of Work so icons, titles, and conditional scope descriptions remain crisp & readable
   const scopeCount = activeScopeItems.length;
-  const scopeColsClass =
-    scopeCount <= 3
-      ? 'grid-cols-3'
-      : scopeCount === 4
-      ? 'grid-cols-4'
-      : scopeCount === 5
-      ? 'grid-cols-5'
-      : scopeCount === 6
-      ? 'grid-cols-6'
-      : scopeCount === 7
-      ? 'grid-cols-7'
-      : 'grid-cols-4';
+  const isMultiRowScope = scopeCount >= 6;
+  const scopeRows: Array<typeof activeScopeItems> = [];
+  if (scopeCount > 0 && scopeCount <= 5) {
+    scopeRows.push(activeScopeItems);
+  } else if (scopeCount === 6 || scopeCount === 9) {
+    for (let i = 0; i < scopeCount; i += 3) {
+      scopeRows.push(activeScopeItems.slice(i, i + 3));
+    }
+  } else if (scopeCount > 6) {
+    for (let i = 0; i < scopeCount; i += 4) {
+      scopeRows.push(activeScopeItems.slice(i, i + 4));
+    }
+  }
+
+  const getScopeRowGridClass = (rowCount: number): string => {
+    if (rowCount <= 1) return 'grid-cols-1';
+    if (rowCount === 2) return 'grid-cols-1 sm:grid-cols-2 print:grid-cols-2';
+    if (rowCount === 3) return 'grid-cols-1 sm:grid-cols-3 print:grid-cols-3';
+    if (rowCount === 4) return 'grid-cols-1 sm:grid-cols-4 print:grid-cols-4';
+    return 'grid-cols-1 sm:grid-cols-5 print:grid-cols-5';
+  };
 
   const milestoneGridClass =
     milestones.length === 1
@@ -627,24 +639,61 @@ export const SimplifiedQuotationView: React.FC<SimplifiedQuotationViewProps> = (
           />
         </div>
 
-        <div className="bg-[#F6F6F5] border border-[#D8D8D6] rounded-[18px] rounded-tr-none py-4 print:py-3 px-2 -mt-px">
-          {activeScopeItems.length > 0 ? (
-            <div
-              className={`grid ${scopeColsClass} ${
-                scopeCount <= 7 ? 'divide-x divide-x-reverse divide-[#D5D5D3]' : 'gap-y-3 divide-x divide-x-reverse divide-[#D5D5D3]'
-              }`}
-            >
-              {activeScopeItems.map((scope) => (
+        <div
+          className={`bg-[#F6F6F5] border border-[#D8D8D6] rounded-[18px] rounded-tr-none px-2 -mt-px ${
+            isMultiRowScope ? 'py-2.5 print:py-1.5' : 'py-3.5 print:py-2.5'
+          }`}
+        >
+          {scopeRows.length > 0 ? (
+            <div className="divide-y divide-[#D5D5D3]">
+              {scopeRows.map((row, rowIdx) => (
                 <div
-                  key={scope.id}
-                  className="flex flex-col items-center justify-start text-center px-1.5 py-1"
+                  key={rowIdx}
+                  className={`grid ${getScopeRowGridClass(row.length)} divide-y sm:divide-y-0 sm:divide-x sm:divide-x-reverse print:divide-y-0 print:divide-x print:divide-x-reverse divide-[#D5D5D3] ${
+                    rowIdx > 0 ? 'pt-2.5 print:pt-1.5' : ''
+                  } ${rowIdx < scopeRows.length - 1 ? 'pb-2.5 print:pb-1.5' : ''}`}
                 >
-                  <div className="mb-2 print:mb-1.5 flex items-center justify-center">
-                    <ScopeIcon id={scope.id} />
-                  </div>
-                  <span className="text-[12px] print:text-[10.5px] font-extrabold text-[#263746] leading-[1.35]">
-                    {getSimplifiedScopeTitle(scope.id, scope.name)}
-                  </span>
+                  {row.map((scope) => {
+                    const desc = (scope.description || '').trim();
+                    return (
+                      <div
+                        key={scope.id}
+                        className={`flex flex-col items-center justify-start text-center ${
+                          isMultiRowScope
+                            ? 'px-2.5 py-1 print:px-2 print:py-0.5'
+                            : scopeCount === 5
+                            ? 'px-2 py-1 print:px-1.5 print:py-0.5'
+                            : 'px-3 py-1 print:px-2 print:py-0.5'
+                        }`}
+                      >
+                        <div className={`${isMultiRowScope ? 'mb-1.5 print:mb-1' : 'mb-2 print:mb-1.5'} flex items-center justify-center shrink-0`}>
+                          <ScopeIcon id={scope.id} compact={isMultiRowScope} />
+                        </div>
+                        <span
+                          className={`${
+                            isMultiRowScope
+                              ? 'text-[11.5px] print:text-[10px]'
+                              : 'text-[12px] print:text-[10.5px]'
+                          } font-extrabold text-[#263746] leading-[1.3]`}
+                        >
+                          {getSimplifiedScopeTitle(scope.id, scope.name)}
+                        </span>
+                        {desc && (
+                          <p
+                            className={`${
+                              isMultiRowScope
+                                ? 'text-[9.5px] print:text-[8.2px] leading-[1.35] mt-1 print:mt-0.5'
+                                : scopeCount === 5
+                                ? 'text-[9.5px] print:text-[8.4px] leading-[1.4] mt-1.5 print:mt-1'
+                                : 'text-[10.5px] print:text-[9px] leading-[1.45] mt-1.5 print:mt-1 max-w-[260px]'
+                            } font-medium text-[#52606D] whitespace-pre-line`}
+                          >
+                            {desc}
+                          </p>
+                        )}
+                      </div>
+                    );
+                  })}
                 </div>
               ))}
             </div>

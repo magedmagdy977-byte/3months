@@ -31,6 +31,8 @@ import {
   GENERAL_OWNER_OBLIGATIONS,
   CONDITIONAL_OWNER_OBLIGATIONS,
   resolveGovFeesExclusionText,
+  resolveGovFeesExclusionLabel,
+  resolveCustomExclusionsLabel,
   getPaymentMilestones,
 } from '../../data/masterTemplateDefaults';
 import { createAndShareGoogleDocQuotation } from '../../lib/googleDocsExport';
@@ -217,6 +219,8 @@ export const QuotationPrintView: React.FC<QuotationPrintViewProps> = ({
 
   // Active exclusions (سابعًا: الأعمال غير المشمولة)
   const govFeesExclusionText = resolveGovFeesExclusionText(clientInfo.exclusions);
+  const govFeesExclusionLabel = resolveGovFeesExclusionLabel(clientInfo.exclusions);
+  const customExclusionsLabel = resolveCustomExclusionsLabel(clientInfo.exclusions);
   const activeExclusions: string[] = [];
   if (clientInfo.exclusions?.excludeGovFees) {
     activeExclusions.push(govFeesExclusionText);
@@ -1145,7 +1149,12 @@ export const QuotationPrintView: React.FC<QuotationPrintViewProps> = ({
                       <div className="flex items-start gap-1 text-stone-900 font-medium">
                         <span className="text-amber-600 font-bold">•</span>
                         <span>
-                          <strong>مستثنى:</strong> {govFeesExclusionText}
+                          {govFeesExclusionLabel ? (
+                            <>
+                              <strong>{govFeesExclusionLabel}:</strong>{' '}
+                            </>
+                          ) : null}
+                          {govFeesExclusionText}
                         </span>
                       </div>
                     )}
@@ -1153,7 +1162,12 @@ export const QuotationPrintView: React.FC<QuotationPrintViewProps> = ({
                       <div className="flex items-start gap-1 text-stone-900 font-medium">
                         <span className="text-amber-600 font-bold">•</span>
                         <span>
-                          <strong>مستثنى:</strong> {clientInfo.exclusions.customExclusions.trim()}
+                          {customExclusionsLabel ? (
+                            <>
+                              <strong>{customExclusionsLabel}:</strong>{' '}
+                            </>
+                          ) : null}
+                          {clientInfo.exclusions.customExclusions.trim()}
                         </span>
                       </div>
                     )}

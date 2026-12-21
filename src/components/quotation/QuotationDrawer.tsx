@@ -10,8 +10,13 @@ import {
   resolveScopeItemContent,
   EXCLUSION_CLAUSES,
   GOV_FEES_EXCLUSION_PRESETS,
+  CUSTOM_EXCLUSION_LABEL_PRESETS,
+  CUSTOM_EXCLUSION_TEXT_PRESETS,
   resolveGovFeesExclusionText,
+  resolveGovFeesExclusionLabel,
+  resolveCustomExclusionsLabel,
   isGovFeesExclusionCustomized,
+  isCustomExclusionsLabelCustomized,
   autoDetectScopeFlags,
   autoDetectExclusions,
   getPaymentMilestones,
@@ -119,6 +124,7 @@ export const QuotationDrawer: React.FC<QuotationDrawerProps> = ({
   // Universal manual scope editor expand/collapse state for ALL conditional scope items
   const [expandedScopeEditors, setExpandedScopeEditors] = useState<Record<string, boolean>>({});
   const [isEditingGovFees, setIsEditingGovFees] = useState<boolean>(false);
+  const [isEditingCustomExclusions, setIsEditingCustomExclusions] = useState<boolean>(false);
 
   // Google Docs and Word export state
   const [isGoogleDocModalOpen, setIsGoogleDocModalOpen] = useState<boolean>(false);
@@ -439,7 +445,9 @@ export const QuotationDrawer: React.FC<QuotationDrawerProps> = ({
     const detectedExclusions = {
       ...autoDetectExclusions(items, detectedFlags),
       customGovFeesText: clientInfo.exclusions?.customGovFeesText,
+      customGovFeesLabel: clientInfo.exclusions?.customGovFeesLabel,
       customExclusions: clientInfo.exclusions?.customExclusions || '',
+      customExclusionsLabel: clientInfo.exclusions?.customExclusionsLabel,
     };
     onUpdateClientInfo({
       scopeFlags: detectedFlags,
@@ -2072,6 +2080,7 @@ export const QuotationDrawer: React.FC<QuotationDrawerProps> = ({
                                   exclusions: {
                                     ...clientInfo.exclusions,
                                     customGovFeesText: undefined,
+                                    customGovFeesLabel: undefined,
                                   },
                                 });
                               }}
@@ -2081,6 +2090,60 @@ export const QuotationDrawer: React.FC<QuotationDrawerProps> = ({
                               <span>استعادة الافتراضي</span>
                             </button>
                           )}
+                        </div>
+
+                        <div>
+                          <label className="block text-[10px] font-bold text-stone-600 mb-1">
+                            صفة البند في العرض (مثل: مستثنى، مشمول، ملاحظة، أو اتركه فارغاً بدون عنوان):
+                          </label>
+                          <div className="flex flex-wrap items-center gap-1.5 mb-1.5">
+                            {CUSTOM_EXCLUSION_LABEL_PRESETS.map((preset) => {
+                              const activeVal = resolveGovFeesExclusionLabel(clientInfo.exclusions);
+                              const isSelected = activeVal === preset.value;
+                              return (
+                                <button
+                                  key={preset.label}
+                                  type="button"
+                                  onClick={() => {
+                                    onUpdateClientInfo({
+                                      exclusions: {
+                                        ...clientInfo.exclusions,
+                                        excludeGovFees: true,
+                                        customGovFeesLabel:
+                                          preset.value === 'مستثنى' ? undefined : preset.value,
+                                      },
+                                    });
+                                  }}
+                                  className={`text-[10px] font-bold px-2 py-0.5 rounded-md border transition cursor-pointer ${
+                                    isSelected
+                                      ? 'bg-stone-900 text-white border-stone-900'
+                                      : 'bg-white hover:bg-amber-100 text-stone-700 border-stone-300'
+                                  }`}
+                                >
+                                  {preset.label}
+                                </button>
+                              );
+                            })}
+                          </div>
+                          <input
+                            type="text"
+                            value={
+                              clientInfo.exclusions?.customGovFeesLabel !== undefined
+                                ? clientInfo.exclusions.customGovFeesLabel
+                                : 'مستثنى'
+                            }
+                            onChange={(e) => {
+                              onUpdateClientInfo({
+                                exclusions: {
+                                  ...clientInfo.exclusions,
+                                  excludeGovFees: true,
+                                  customGovFeesLabel: e.target.value,
+                                },
+                              });
+                            }}
+                            placeholder="اكتب عنوان البند أو اتركه فارغاً..."
+                            className="w-full bg-white border border-stone-300 rounded-lg px-2.5 py-1.5 text-xs font-bold text-stone-900 focus:ring-2 focus:ring-amber-500 outline-hidden"
+                          />
                         </div>
 
                         <textarea
@@ -2120,6 +2183,10 @@ export const QuotationDrawer: React.FC<QuotationDrawerProps> = ({
                                         preset.text === EXCLUSION_CLAUSES.excludeGovFees
                                           ? undefined
                                           : preset.text,
+                                      customGovFeesLabel:
+                                        preset.prefixLabel === undefined || preset.prefixLabel === 'مستثنى'
+                                          ? undefined
+                                          : preset.prefixLabel,
                                     },
                                   });
                                 }}
@@ -2139,11 +2206,53 @@ export const QuotationDrawer: React.FC<QuotationDrawerProps> = ({
                   </div>
                 </div>
 
-                <div>
-                  <label className="block text-[11px] font-bold text-stone-600 mb-1 flex items-center justify-between">
-                    <span>استثناءات إضافية (&#123;&#123;استثناءات_إضافية&#125;&#125;):</span>
-                    <span className="text-[10px] text-stone-400">تظهر كنقاط تحت بند سابعًا</span>
-                  </label>
+                {/* Custom / Additional Exclusions or Clauses with Full Manual Label & Text Editing */}
+                <div
+                  className={`p-2.5 bg-white rounded-xl border transition space-y-2 ${
+                    isEditingCustomExclusions || isCustomExclusionsLabelCustomized(clientInfo.exclusions)
+                      ? 'border-amber-300 shadow-2xs'
+                      : 'border-stone-200'
+                  }`}
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center gap-1.5 flex-wrap">
+                        <span className="text-[11px] font-bold text-stone-800">
+                          استثناءات / بنود إضافية (&#123;&#123;استثناءات_إضافية&#125;&#125;):
+                        </span>
+                        <span
+                          className={`text-[9.5px] font-bold px-1.5 py-0.5 rounded-md border ${
+                            resolveCustomExclusionsLabel(clientInfo.exclusions) === 'مشمول'
+                              ? 'text-emerald-800 bg-emerald-50 border-emerald-200'
+                              : isCustomExclusionsLabelCustomized(clientInfo.exclusions)
+                              ? 'text-amber-800 bg-amber-100 border-amber-200'
+                              : 'text-stone-600 bg-stone-100 border-stone-200'
+                          }`}
+                        >
+                          {resolveCustomExclusionsLabel(clientInfo.exclusions)
+                            ? `العنوان: ${resolveCustomExclusionsLabel(clientInfo.exclusions)}`
+                            : 'بدون عنوان (نص حر)'}
+                        </span>
+                      </div>
+                      <span className="text-[10px] text-stone-400 block mt-0.5">
+                        تظهر كنقطة تحت بند سابعًا — يمكنك تعديل الصفة (مستثنى / مشمول / ملاحظة / نص حر) والنص بالكامل
+                      </span>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => setIsEditingCustomExclusions((prev) => !prev)}
+                      className={`shrink-0 flex items-center gap-1 text-[10.5px] font-bold px-2.5 py-1 rounded-lg border transition cursor-pointer ${
+                        isEditingCustomExclusions
+                          ? 'bg-stone-900 text-white border-stone-900 hover:bg-stone-800'
+                          : 'bg-amber-100 text-amber-900 border-amber-300 hover:bg-amber-200'
+                      }`}
+                    >
+                      <Edit3 className="w-3 h-3" />
+                      <span>{isEditingCustomExclusions ? 'إخفاء التعديل' : 'تعديل يدوي'}</span>
+                    </button>
+                  </div>
+
                   <textarea
                     rows={2}
                     value={clientInfo.exclusions?.customExclusions || ''}
@@ -2154,9 +2263,140 @@ export const QuotationDrawer: React.FC<QuotationDrawerProps> = ({
                       };
                       onUpdateClientInfo({ exclusions: updated });
                     }}
-                    placeholder="أي استثناءات أو شروط إضافية غير مشمولة ضمن نطاق المشروع..."
-                    className="w-full bg-white border border-stone-300 rounded-xl px-3 py-2 text-xs font-medium focus:ring-2 focus:ring-amber-500 outline-hidden"
+                    placeholder="اكتب أي بند أو شرط إضافي (مثل: عمل فحص تربة، أو استثناءات إضافية)..."
+                    className="w-full bg-stone-50 focus:bg-white border border-stone-300 rounded-xl px-3 py-2 text-xs font-medium text-stone-900 focus:ring-2 focus:ring-amber-500 outline-hidden resize-y transition"
                   />
+
+                  {clientInfo.exclusions?.customExclusions?.trim() && (
+                    <div className="text-[11px] bg-stone-50 border border-stone-200 rounded-lg px-2.5 py-1.5 text-stone-800 flex items-start gap-1">
+                      <span className="text-amber-600 font-bold">•</span>
+                      <span>
+                        {resolveCustomExclusionsLabel(clientInfo.exclusions) ? (
+                          <>
+                            <strong>{resolveCustomExclusionsLabel(clientInfo.exclusions)}:</strong>{' '}
+                          </>
+                        ) : null}
+                        {clientInfo.exclusions.customExclusions.trim()}
+                      </span>
+                    </div>
+                  )}
+
+                  {isEditingCustomExclusions && (
+                    <div className="pt-2.5 border-t border-amber-200 space-y-2.5 bg-amber-50/40 p-3 rounded-xl">
+                      <div className="flex items-center justify-between gap-2 flex-wrap">
+                        <span className="text-[11px] font-black text-amber-950 flex items-center gap-1.5">
+                          <Edit3 className="w-3.5 h-3.5 text-amber-600" />
+                          تعديل صفة وعنوان البند يدوياً (بدلاً من «مستثنى»)
+                        </span>
+                        {isCustomExclusionsLabelCustomized(clientInfo.exclusions) && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              onUpdateClientInfo({
+                                exclusions: {
+                                  ...clientInfo.exclusions,
+                                  customExclusionsLabel: undefined,
+                                },
+                              });
+                            }}
+                            className="flex items-center gap-1 text-[10px] font-bold bg-stone-100 hover:bg-stone-200 text-stone-700 border border-stone-300 px-2 py-0.5 rounded-md transition cursor-pointer"
+                          >
+                            <RotateCcw className="w-3 h-3" />
+                            <span>استعادة الافتراضي (مستثنى)</span>
+                          </button>
+                        )}
+                      </div>
+
+                      <div>
+                        <span className="block text-[10px] font-bold text-stone-600 mb-1.5">
+                          اختر صفة البند بضغطة واحدة:
+                        </span>
+                        <div className="flex flex-wrap gap-1.5">
+                          {CUSTOM_EXCLUSION_LABEL_PRESETS.map((preset) => {
+                            const activeVal = resolveCustomExclusionsLabel(clientInfo.exclusions);
+                            const isSelected = activeVal === preset.value;
+                            return (
+                              <button
+                                key={preset.label}
+                                type="button"
+                                onClick={() => {
+                                  onUpdateClientInfo({
+                                    exclusions: {
+                                      ...clientInfo.exclusions,
+                                      customExclusionsLabel:
+                                        preset.value === 'مستثنى' ? undefined : preset.value,
+                                    },
+                                  });
+                                }}
+                                className={`text-[10.5px] font-bold px-2.5 py-1 rounded-md border transition cursor-pointer ${
+                                  isSelected
+                                    ? 'bg-stone-900 text-white border-stone-900'
+                                    : 'bg-white hover:bg-amber-100 text-stone-800 border-amber-300'
+                                }`}
+                              >
+                                {preset.label}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+
+                      <div>
+                        <label className="block text-[10px] font-bold text-stone-600 mb-1">
+                          أو اكتب عنوان/صفة مخصصة يدوياً (اتركه فارغاً لإلغاء العنوان نهائياً):
+                        </label>
+                        <input
+                          type="text"
+                          value={
+                            clientInfo.exclusions?.customExclusionsLabel !== undefined
+                              ? clientInfo.exclusions.customExclusionsLabel
+                              : 'مستثنى'
+                          }
+                          onChange={(e) => {
+                            onUpdateClientInfo({
+                              exclusions: {
+                                ...clientInfo.exclusions,
+                                customExclusionsLabel: e.target.value,
+                              },
+                            });
+                          }}
+                          placeholder="مثال: مشمول / يشمل العرض / ملاحظة / أو اتركه فارغاً..."
+                          className="w-full bg-white border border-stone-300 rounded-lg px-2.5 py-1.5 text-xs font-bold text-stone-900 focus:ring-2 focus:ring-amber-500 outline-hidden"
+                        />
+                      </div>
+
+                      <div>
+                        <span className="block text-[10px] font-bold text-stone-600 mb-1.5">
+                          بنود جاهزة سريعة:
+                        </span>
+                        <div className="flex flex-wrap gap-1.5">
+                          {CUSTOM_EXCLUSION_TEXT_PRESETS.map((preset) => (
+                            <button
+                              key={preset.label}
+                              type="button"
+                              onClick={() => {
+                                onUpdateClientInfo({
+                                  exclusions: {
+                                    ...clientInfo.exclusions,
+                                    customExclusionsLabel:
+                                      preset.prefixLabel === 'مستثنى' ? undefined : preset.prefixLabel,
+                                    customExclusions: preset.text,
+                                  },
+                                });
+                              }}
+                              className="text-[10.5px] font-bold bg-white hover:bg-amber-100 text-stone-800 border border-amber-300 px-2 py-1 rounded-md transition cursor-pointer"
+                            >
+                              {preset.label}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+
+                      <p className="text-[10px] text-stone-500">
+                        تظهر تعديلاتك فوراً في عرض السعر المطبوع وملف Word ومستند Google Docs.
+                      </p>
+                    </div>
+                  )}
                 </div>
               </div>
 

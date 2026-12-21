@@ -18,6 +18,8 @@ import {
   getActiveScopeItemsForQuotation,
   GENERAL_OWNER_OBLIGATIONS,
   resolveGovFeesExclusionText,
+  resolveGovFeesExclusionLabel,
+  resolveCustomExclusionsLabel,
   getPaymentMilestones,
 } from '../data/masterTemplateDefaults';
 import {
@@ -669,10 +671,22 @@ export async function generateWordDocumentBlob(
   }
 
   if (clientInfo.exclusions?.excludeGovFees) {
-    leftTermsChildren.push(createCompactBullet(resolveGovFeesExclusionText(clientInfo.exclusions), 'مستثنى:'));
+    const govFeesLabel = resolveGovFeesExclusionLabel(clientInfo.exclusions);
+    leftTermsChildren.push(
+      createCompactBullet(
+        resolveGovFeesExclusionText(clientInfo.exclusions),
+        govFeesLabel ? `${govFeesLabel}:` : undefined
+      )
+    );
   }
   if (clientInfo.exclusions?.customExclusions?.trim()) {
-    leftTermsChildren.push(createCompactBullet(clientInfo.exclusions.customExclusions.trim(), 'مستثنى:'));
+    const customLabel = resolveCustomExclusionsLabel(clientInfo.exclusions);
+    leftTermsChildren.push(
+      createCompactBullet(
+        clientInfo.exclusions.customExclusions.trim(),
+        customLabel ? `${customLabel}:` : undefined
+      )
+    );
   }
 
   const rightTermsChildren: Paragraph[] = [

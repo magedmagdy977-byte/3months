@@ -4,6 +4,8 @@ import {
   getActiveScopeItemsForQuotation,
   GENERAL_OWNER_OBLIGATIONS,
   resolveGovFeesExclusionText,
+  resolveGovFeesExclusionLabel,
+  resolveCustomExclusionsLabel,
   getPaymentMilestones,
 } from '../data/masterTemplateDefaults';
 import { getGoogleAccessToken } from './firebase';
@@ -95,6 +97,8 @@ export function generateQuotationHtml(clientInfo: ClientInfo, items: QuotationIt
       .replace(/"/g, '&quot;');
 
   const govFeesExclusionText = resolveGovFeesExclusionText(clientInfo.exclusions);
+  const govFeesExclusionLabel = resolveGovFeesExclusionLabel(clientInfo.exclusions);
+  const customExclusionsLabel = resolveCustomExclusionsLabel(clientInfo.exclusions);
   const activeExclusions: string[] = [];
   if (clientInfo.exclusions?.excludeGovFees) {
     activeExclusions.push(govFeesExclusionText);
@@ -408,8 +412,8 @@ export function generateQuotationHtml(clientInfo: ClientInfo, items: QuotationIt
               ? `• <strong>تأكيد (بدون إشراف):</strong> لا يشمل نطاق الأعمال الإشراف الهندسي الميداني على التنفيذ.<br>`
               : ''
           }
-          ${clientInfo.exclusions?.excludeGovFees ? `• <strong>مستثنى:</strong> ${escapeHtml(govFeesExclusionText)}<br>` : ''}
-          ${clientInfo.exclusions?.customExclusions?.trim() ? `• <strong>مستثنى:</strong> ${escapeHtml(clientInfo.exclusions.customExclusions.trim())}` : ''}
+          ${clientInfo.exclusions?.excludeGovFees ? `• ${govFeesExclusionLabel ? `<strong>${escapeHtml(govFeesExclusionLabel)}:</strong> ` : ''}${escapeHtml(govFeesExclusionText)}<br>` : ''}
+          ${clientInfo.exclusions?.customExclusions?.trim() ? `• ${customExclusionsLabel ? `<strong>${escapeHtml(customExclusionsLabel)}:</strong> ` : ''}${escapeHtml(clientInfo.exclusions.customExclusions.trim())}` : ''}
         </div>
       </td>
       <td style="width: 50%; background-color: #f9fafb;">

@@ -124,22 +124,52 @@ export const EXCLUSION_CLAUSES = {
   excludeInsurance: 'لا يشمل العرض تكلفة التأمين ضد العيوب الخفية.',
 };
 
-export const GOV_FEES_EXCLUSION_PRESETS: Array<{ label: string; text: string }> = [
+export const GOV_FEES_EXCLUSION_PRESETS: Array<{ label: string; text: string; prefixLabel?: string }> = [
   {
     label: 'النص الافتراضي',
     text: EXCLUSION_CLAUSES.excludeGovFees,
+    prefixLabel: 'مستثنى',
   },
   {
     label: 'لا تشمل رسوم بلدي والجهات',
     text: 'لا تشمل الأتعاب رسوم منصة بلدي أو الرسوم الحكومية أو رسوم الجهات ذات العلاقة.',
+    prefixLabel: 'مستثنى',
   },
   {
     label: 'لا تشمل الرسوم والضريبة',
     text: 'لا تشمل الأتعاب الرسوم الحكومية أو رسوم الجهات ذات العلاقة أو ضريبة القيمة المضافة.',
+    prefixLabel: 'مستثنى',
   },
   {
     label: 'شاملة الرسوم الحكومية',
     text: 'تشمل الأتعاب الرسوم الحكومية ورسوم الجهات ذات العلاقة وفق نطاق العمل الموضح.',
+    prefixLabel: 'مشمول',
+  },
+];
+
+export const CUSTOM_EXCLUSION_LABEL_PRESETS: Array<{ label: string; value: string }> = [
+  { label: 'مستثنى (افتراضي)', value: 'مستثنى' },
+  { label: 'مشمول', value: 'مشمول' },
+  { label: 'ملاحظة', value: 'ملاحظة' },
+  { label: 'بند إضافي', value: 'بند إضافي' },
+  { label: 'بدون عنوان (نص حر فقط)', value: '' },
+];
+
+export const CUSTOM_EXCLUSION_TEXT_PRESETS: Array<{ label: string; prefixLabel: string; text: string }> = [
+  {
+    label: 'يشمل فحص التربة',
+    prefixLabel: 'مشمول',
+    text: 'عمل فحص تربة معتمد لموقع المشروع.',
+  },
+  {
+    label: 'لا يشمل فحص التربة',
+    prefixLabel: 'مستثنى',
+    text: 'لا يشمل العرض تكلفة فحص التربة.',
+  },
+  {
+    label: 'يشمل حصر الكميات',
+    prefixLabel: 'مشمول',
+    text: 'إعداد جداول حصر وحساب الكميات والمواصفات.',
   },
 ];
 
@@ -153,14 +183,44 @@ export function resolveGovFeesExclusionText(
   return EXCLUSION_CLAUSES.excludeGovFees;
 }
 
+export function resolveGovFeesExclusionLabel(
+  exclusions?: Partial<MasterTemplateExclusions>
+): string {
+  if (exclusions?.customGovFeesLabel === undefined) {
+    return 'مستثنى';
+  }
+  return exclusions.customGovFeesLabel.trim().replace(/[:：]+$/, '').trim();
+}
+
+export function resolveCustomExclusionsLabel(
+  exclusions?: Partial<MasterTemplateExclusions>
+): string {
+  if (exclusions?.customExclusionsLabel === undefined) {
+    return 'مستثنى';
+  }
+  return exclusions.customExclusionsLabel.trim().replace(/[:：]+$/, '').trim();
+}
+
 export function isGovFeesExclusionCustomized(
   exclusions?: Partial<MasterTemplateExclusions>
 ): boolean {
-  const custom = exclusions?.customGovFeesText;
+  const customText = exclusions?.customGovFeesText;
+  const textChanged =
+    customText !== undefined &&
+    customText.trim() !== '' &&
+    customText.trim() !== EXCLUSION_CLAUSES.excludeGovFees;
+  const labelChanged =
+    exclusions?.customGovFeesLabel !== undefined &&
+    resolveGovFeesExclusionLabel(exclusions) !== 'مستثنى';
+  return textChanged || labelChanged;
+}
+
+export function isCustomExclusionsLabelCustomized(
+  exclusions?: Partial<MasterTemplateExclusions>
+): boolean {
   return (
-    custom !== undefined &&
-    custom.trim() !== '' &&
-    custom.trim() !== EXCLUSION_CLAUSES.excludeGovFees
+    exclusions?.customExclusionsLabel !== undefined &&
+    resolveCustomExclusionsLabel(exclusions) !== 'مستثنى'
   );
 }
 

@@ -85,9 +85,11 @@ export interface MasterTemplateExclusions {
   excludeCivilDefense: boolean; // {{IF:لا_يشمل_دفاع_مدني}}
   excludeGovFees: boolean; // {{IF:رسوم_حكومية_غير_مشمولة}}
   customGovFeesText?: string; // التعديل اليدوي لنص بند الرسوم الحكومية
+  customGovFeesLabel?: string; // التعديل اليدوي لصفة/عنوان بند الرسوم الحكومية (افتراضياً: مستثنى)
   excludeSoilTest: boolean; // {{IF:فحص_تربة_غير_مشمول}}
   excludeInsurance: boolean; // {{IF:تأمين_غير_مشمول}}
   customExclusions?: string; // {{استثناءات_إضافية}}
+  customExclusionsLabel?: string; // التعديل اليدوي لصفة/عنوان بند الاستثناءات الإضافية (افتراضياً: مستثنى، ويمكن تغييره إلى مشمول أو ملاحظة أو بدون عنوان)
 }
 
 // Payment milestone in quotation

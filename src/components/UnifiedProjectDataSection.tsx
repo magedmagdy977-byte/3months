@@ -4,6 +4,12 @@ import { generateQuoteNumber, incrementQuoteNumber, isMaxQuoteSequenceReached, g
 import { getAuthorizedUsersList } from '../lib/security';
 import { RIYADH_ZONE_CONFIGS, detectRiyadhZone } from '../data/pricingData';
 import {
+  EXCLUSION_CLAUSES,
+  GOV_FEES_EXCLUSION_PRESETS,
+  resolveGovFeesExclusionText,
+  isGovFeesExclusionCustomized,
+} from '../data/masterTemplateDefaults';
+import {
   Building2,
   User,
   Phone,
@@ -55,6 +61,7 @@ export const UnifiedProjectDataSection: React.FC<UnifiedProjectDataSectionProps>
 }) => {
   const [isExpanded, setIsExpanded] = useState<boolean>(true);
   const [showAdvancedTerms, setShowAdvancedTerms] = useState<boolean>(false);
+  const [isEditingGovFees, setIsEditingGovFees] = useState<boolean>(false);
 
   // Quick helper to regenerate quote number (+1)
   const handleRegenerateNumber = () => {
@@ -1181,23 +1188,133 @@ export const UnifiedProjectDataSection: React.FC<UnifiedProjectDataSectionProps>
                   <span className="block text-[11px] font-bold text-stone-700">
                     سابعًا: الأعمال غير المشمولة (&#123;&#123;IF:رسوم_حكومية_غير_مشمولة&#125;&#125; و &#123;&#123;استثناءات_إضافية&#125;&#125;):
                   </span>
-                  <label className="flex items-center gap-2 p-2 bg-stone-50 rounded-xl border border-stone-200 cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={!!clientInfo.exclusions?.excludeGovFees}
-                      onChange={(e) => {
-                        const updated = {
-                          ...clientInfo.exclusions,
-                          excludeGovFees: e.target.checked,
-                        };
-                        onUpdateClientInfo({ exclusions: updated });
-                      }}
-                      className="w-4 h-4 accent-amber-600 rounded"
-                    />
-                    <span className="text-xs text-stone-800">
-                      لا تشمل الأتعاب الرسوم الحكومية أو رسوم الجهات ذات العلاقة.
-                    </span>
-                  </label>
+                  <div
+                    className={`p-2 bg-stone-50 rounded-xl border transition ${
+                      isEditingGovFees || isGovFeesExclusionCustomized(clientInfo.exclusions)
+                        ? 'border-amber-300 bg-amber-50/30'
+                        : 'border-stone-200'
+                    }`}
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <label className="flex items-start gap-2 cursor-pointer flex-1 min-w-0">
+                        <input
+                          type="checkbox"
+                          checked={!!clientInfo.exclusions?.excludeGovFees}
+                          onChange={(e) => {
+                            const updated = {
+                              ...clientInfo.exclusions,
+                              excludeGovFees: e.target.checked,
+                            };
+                            onUpdateClientInfo({ exclusions: updated });
+                          }}
+                          className="w-4 h-4 mt-0.5 accent-amber-600 rounded shrink-0"
+                        />
+                        <div className="flex-1 min-w-0">
+                          <span className="text-xs text-stone-800 leading-relaxed">
+                            {resolveGovFeesExclusionText(clientInfo.exclusions)}
+                          </span>
+                          {isGovFeesExclusionCustomized(clientInfo.exclusions) && (
+                            <span className="mr-1.5 inline-block text-[9.5px] font-bold text-amber-800 bg-amber-100 border border-amber-200 px-1.5 py-0.5 rounded-md">
+                              معدّل يدوياً
+                            </span>
+                          )}
+                        </div>
+                      </label>
+
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (!isEditingGovFees && !clientInfo.exclusions?.excludeGovFees) {
+                            onUpdateClientInfo({
+                              exclusions: {
+                                ...clientInfo.exclusions,
+                                excludeGovFees: true,
+                              },
+                            });
+                          }
+                          setIsEditingGovFees((prev) => !prev);
+                        }}
+                        className={`shrink-0 flex items-center gap-1 text-[10.5px] font-bold px-2.5 py-1 rounded-lg border transition cursor-pointer ${
+                          isEditingGovFees
+                            ? 'bg-stone-900 text-white border-stone-900 hover:bg-stone-800'
+                            : 'bg-amber-100 text-amber-900 border-amber-300 hover:bg-amber-200'
+                        }`}
+                      >
+                        <Edit3 className="w-3 h-3" />
+                        <span>{isEditingGovFees ? 'إخفاء' : 'تعديل يدوي'}</span>
+                      </button>
+                    </div>
+
+                    {isEditingGovFees && (
+                      <div className="mt-2.5 pt-2.5 border-t border-amber-200 space-y-2 bg-white p-2.5 rounded-xl">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-[11px] font-bold text-amber-950">
+                            تعديل نص بند الرسوم الحكومية:
+                          </span>
+                          {isGovFeesExclusionCustomized(clientInfo.exclusions) && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                onUpdateClientInfo({
+                                  exclusions: {
+                                    ...clientInfo.exclusions,
+                                    customGovFeesText: undefined,
+                                  },
+                                });
+                              }}
+                              className="flex items-center gap-1 text-[10px] font-bold bg-stone-100 hover:bg-stone-200 text-stone-700 border border-stone-300 px-2 py-0.5 rounded-md transition cursor-pointer"
+                            >
+                              <RotateCcw className="w-3 h-3" />
+                              <span>استعادة الافتراضي</span>
+                            </button>
+                          )}
+                        </div>
+
+                        <textarea
+                          rows={2}
+                          value={
+                            clientInfo.exclusions?.customGovFeesText ??
+                            EXCLUSION_CLAUSES.excludeGovFees
+                          }
+                          onChange={(e) => {
+                            onUpdateClientInfo({
+                              exclusions: {
+                                ...clientInfo.exclusions,
+                                excludeGovFees: true,
+                                customGovFeesText: e.target.value,
+                              },
+                            });
+                          }}
+                          placeholder={EXCLUSION_CLAUSES.excludeGovFees}
+                          className="w-full bg-stone-50 focus:bg-white border border-stone-300 rounded-xl px-3 py-2 text-xs font-medium text-stone-900 leading-relaxed focus:ring-2 focus:ring-amber-500 outline-hidden resize-y"
+                        />
+
+                        <div className="flex flex-wrap gap-1.5">
+                          {GOV_FEES_EXCLUSION_PRESETS.map((preset) => (
+                            <button
+                              key={preset.label}
+                              type="button"
+                              onClick={() => {
+                                onUpdateClientInfo({
+                                  exclusions: {
+                                    ...clientInfo.exclusions,
+                                    excludeGovFees: true,
+                                    customGovFeesText:
+                                      preset.text === EXCLUSION_CLAUSES.excludeGovFees
+                                        ? undefined
+                                        : preset.text,
+                                  },
+                                });
+                              }}
+                              className="text-[10.5px] font-bold bg-amber-50 hover:bg-amber-100 text-stone-800 border border-amber-300 px-2 py-1 rounded-md transition cursor-pointer"
+                            >
+                              {preset.label}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                  </div>
 
                   <label className="flex items-center gap-2 p-2 bg-amber-50/70 rounded-xl border border-amber-200 cursor-pointer">
                     <input

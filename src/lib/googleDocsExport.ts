@@ -3,7 +3,7 @@ import { formatSAR, tafqeetSAR, formatNumber, getQuotationAreaDetails } from '..
 import {
   getActiveScopeItemsForQuotation,
   GENERAL_OWNER_OBLIGATIONS,
-  EXCLUSION_CLAUSES,
+  resolveGovFeesExclusionText,
   getPaymentMilestones,
 } from '../data/masterTemplateDefaults';
 import { getGoogleAccessToken } from './firebase';
@@ -87,9 +87,17 @@ export function generateQuotationHtml(clientInfo: ClientInfo, items: QuotationIt
   const primaryBrand = company.colors.primary;
   const accentBrand = company.colors.accent;
 
+  const escapeHtml = (str: string) =>
+    str
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+
+  const govFeesExclusionText = resolveGovFeesExclusionText(clientInfo.exclusions);
   const activeExclusions: string[] = [];
   if (clientInfo.exclusions?.excludeGovFees) {
-    activeExclusions.push(EXCLUSION_CLAUSES.excludeGovFees);
+    activeExclusions.push(govFeesExclusionText);
   }
   if (clientInfo.exclusions?.customExclusions?.trim()) {
     activeExclusions.push(clientInfo.exclusions.customExclusions.trim());
@@ -400,8 +408,8 @@ export function generateQuotationHtml(clientInfo: ClientInfo, items: QuotationIt
               ? `• <strong>تأكيد (بدون إشراف):</strong> لا يشمل نطاق الأعمال الإشراف الهندسي الميداني على التنفيذ.<br>`
               : ''
           }
-          ${clientInfo.exclusions?.excludeGovFees ? `• <strong>مستثنى:</strong> ${EXCLUSION_CLAUSES.excludeGovFees}<br>` : ''}
-          ${clientInfo.exclusions?.customExclusions?.trim() ? `• <strong>مستثنى:</strong> ${clientInfo.exclusions.customExclusions.trim()}` : ''}
+          ${clientInfo.exclusions?.excludeGovFees ? `• <strong>مستثنى:</strong> ${escapeHtml(govFeesExclusionText)}<br>` : ''}
+          ${clientInfo.exclusions?.customExclusions?.trim() ? `• <strong>مستثنى:</strong> ${escapeHtml(clientInfo.exclusions.customExclusions.trim())}` : ''}
         </div>
       </td>
       <td style="width: 50%; background-color: #f9fafb;">

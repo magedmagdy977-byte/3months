@@ -9,6 +9,9 @@ import {
   getFormattedScopeDefinitions,
   resolveScopeItemContent,
   EXCLUSION_CLAUSES,
+  GOV_FEES_EXCLUSION_PRESETS,
+  resolveGovFeesExclusionText,
+  isGovFeesExclusionCustomized,
   autoDetectScopeFlags,
   autoDetectExclusions,
   getPaymentMilestones,
@@ -115,6 +118,7 @@ export const QuotationDrawer: React.FC<QuotationDrawerProps> = ({
 
   // Universal manual scope editor expand/collapse state for ALL conditional scope items
   const [expandedScopeEditors, setExpandedScopeEditors] = useState<Record<string, boolean>>({});
+  const [isEditingGovFees, setIsEditingGovFees] = useState<boolean>(false);
 
   // Google Docs and Word export state
   const [isGoogleDocModalOpen, setIsGoogleDocModalOpen] = useState<boolean>(false);
@@ -432,7 +436,11 @@ export const QuotationDrawer: React.FC<QuotationDrawerProps> = ({
   // Auto-detect scope and exclusions from items
   const handleAutoDetect = () => {
     const detectedFlags = autoDetectScopeFlags(items);
-    const detectedExclusions = autoDetectExclusions(items, detectedFlags);
+    const detectedExclusions = {
+      ...autoDetectExclusions(items, detectedFlags),
+      customGovFeesText: clientInfo.exclusions?.customGovFeesText,
+      customExclusions: clientInfo.exclusions?.customExclusions || '',
+    };
     onUpdateClientInfo({
       scopeFlags: detectedFlags,
       exclusions: detectedExclusions,
@@ -1987,28 +1995,148 @@ export const QuotationDrawer: React.FC<QuotationDrawerProps> = ({
                 </span>
 
                 <div className="space-y-2">
-                  <label className="flex items-center gap-2 p-2 bg-white rounded-lg border border-stone-200 cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={!!clientInfo.exclusions?.excludeGovFees}
-                      onChange={(e) => {
-                        const updated = {
-                          ...clientInfo.exclusions,
-                          excludeGovFees: e.target.checked,
-                        };
-                        onUpdateClientInfo({ exclusions: updated });
-                      }}
-                      className="w-4 h-4 accent-amber-600 rounded"
-                    />
-                    <div className="flex-1">
-                      <span className="text-[11px] font-bold text-stone-800 block">
-                        &#123;&#123;IF:رسوم_حكومية_غير_مشمولة&#125;&#125;
-                      </span>
-                      <span className="text-[11px] text-stone-700">
-                        {EXCLUSION_CLAUSES.excludeGovFees}
-                      </span>
+                  <div
+                    className={`p-2.5 bg-white rounded-xl border transition ${
+                      isEditingGovFees || isGovFeesExclusionCustomized(clientInfo.exclusions)
+                        ? 'border-amber-300 shadow-2xs'
+                        : 'border-stone-200'
+                    }`}
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <label className="flex items-start gap-2 cursor-pointer flex-1 min-w-0">
+                        <input
+                          type="checkbox"
+                          checked={!!clientInfo.exclusions?.excludeGovFees}
+                          onChange={(e) => {
+                            const updated = {
+                              ...clientInfo.exclusions,
+                              excludeGovFees: e.target.checked,
+                            };
+                            onUpdateClientInfo({ exclusions: updated });
+                          }}
+                          className="w-4 h-4 mt-0.5 accent-amber-600 rounded shrink-0"
+                        />
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center gap-1.5 flex-wrap">
+                            <span className="text-[11px] font-bold text-stone-800">
+                              &#123;&#123;IF:رسوم_حكومية_غير_مشمولة&#125;&#125;
+                            </span>
+                            {isGovFeesExclusionCustomized(clientInfo.exclusions) && (
+                              <span className="text-[9.5px] font-bold text-amber-800 bg-amber-100 border border-amber-200 px-1.5 py-0.5 rounded-md">
+                                معدّل يدوياً
+                              </span>
+                            )}
+                          </div>
+                          <span className="text-[11px] text-stone-700 block mt-0.5 leading-relaxed">
+                            {resolveGovFeesExclusionText(clientInfo.exclusions)}
+                          </span>
+                        </div>
+                      </label>
+
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (!isEditingGovFees && !clientInfo.exclusions?.excludeGovFees) {
+                            onUpdateClientInfo({
+                              exclusions: {
+                                ...clientInfo.exclusions,
+                                excludeGovFees: true,
+                              },
+                            });
+                          }
+                          setIsEditingGovFees((prev) => !prev);
+                        }}
+                        className={`shrink-0 flex items-center gap-1 text-[10.5px] font-bold px-2.5 py-1 rounded-lg border transition cursor-pointer ${
+                          isEditingGovFees
+                            ? 'bg-stone-900 text-white border-stone-900 hover:bg-stone-800'
+                            : 'bg-amber-100 text-amber-900 border-amber-300 hover:bg-amber-200'
+                        }`}
+                      >
+                        <Edit3 className="w-3 h-3" />
+                        <span>{isEditingGovFees ? 'إخفاء' : 'تعديل يدوي'}</span>
+                      </button>
                     </div>
-                  </label>
+
+                    {isEditingGovFees && (
+                      <div className="mt-3 pt-3 border-t border-amber-200 space-y-2.5 bg-amber-50/40 p-3 rounded-xl">
+                        <div className="flex items-center justify-between gap-2 flex-wrap">
+                          <span className="text-[11px] font-black text-amber-950 flex items-center gap-1.5">
+                            <Edit3 className="w-3.5 h-3.5 text-amber-600" />
+                            تعديل نص بند الرسوم الحكومية يدوياً
+                          </span>
+                          {isGovFeesExclusionCustomized(clientInfo.exclusions) && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                onUpdateClientInfo({
+                                  exclusions: {
+                                    ...clientInfo.exclusions,
+                                    customGovFeesText: undefined,
+                                  },
+                                });
+                              }}
+                              className="flex items-center gap-1 text-[10px] font-bold bg-stone-100 hover:bg-stone-200 text-stone-700 border border-stone-300 px-2 py-0.5 rounded-md transition cursor-pointer"
+                            >
+                              <RotateCcw className="w-3 h-3" />
+                              <span>استعادة الافتراضي</span>
+                            </button>
+                          )}
+                        </div>
+
+                        <textarea
+                          rows={2}
+                          value={
+                            clientInfo.exclusions?.customGovFeesText ??
+                            EXCLUSION_CLAUSES.excludeGovFees
+                          }
+                          onChange={(e) => {
+                            onUpdateClientInfo({
+                              exclusions: {
+                                ...clientInfo.exclusions,
+                                excludeGovFees: true,
+                                customGovFeesText: e.target.value,
+                              },
+                            });
+                          }}
+                          placeholder={EXCLUSION_CLAUSES.excludeGovFees}
+                          className="w-full bg-white border border-stone-300 rounded-xl px-3 py-2 text-xs font-medium text-stone-900 leading-relaxed focus:ring-2 focus:ring-amber-500 outline-hidden resize-y"
+                        />
+
+                        <div>
+                          <span className="block text-[10px] font-bold text-stone-600 mb-1.5">
+                            صياغات جاهزة سريعة:
+                          </span>
+                          <div className="flex flex-wrap gap-1.5">
+                            {GOV_FEES_EXCLUSION_PRESETS.map((preset) => (
+                              <button
+                                key={preset.label}
+                                type="button"
+                                onClick={() => {
+                                  onUpdateClientInfo({
+                                    exclusions: {
+                                      ...clientInfo.exclusions,
+                                      excludeGovFees: true,
+                                      customGovFeesText:
+                                        preset.text === EXCLUSION_CLAUSES.excludeGovFees
+                                          ? undefined
+                                          : preset.text,
+                                    },
+                                  });
+                                }}
+                                className="text-[10.5px] font-bold bg-white hover:bg-amber-100 text-stone-800 border border-amber-300 px-2 py-1 rounded-md transition cursor-pointer"
+                              >
+                                {preset.label}
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+
+                        <p className="text-[10px] text-stone-500">
+                          تظهر تعديلاتك فوراً في عرض السعر المطبوع وملف Word ومستند Google Docs.
+                        </p>
+                      </div>
+                    )}
+                  </div>
                 </div>
 
                 <div>

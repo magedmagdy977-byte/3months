@@ -17,7 +17,7 @@ import { formatSAR, tafqeetSAR, formatNumber, getQuotationAreaDetails, generateP
 import {
   getActiveScopeItemsForQuotation,
   GENERAL_OWNER_OBLIGATIONS,
-  EXCLUSION_CLAUSES,
+  resolveGovFeesExclusionText,
   getPaymentMilestones,
 } from '../data/masterTemplateDefaults';
 import {
@@ -669,7 +669,7 @@ export async function generateWordDocumentBlob(
   }
 
   if (clientInfo.exclusions?.excludeGovFees) {
-    leftTermsChildren.push(createCompactBullet(EXCLUSION_CLAUSES.excludeGovFees, 'مستثنى:'));
+    leftTermsChildren.push(createCompactBullet(resolveGovFeesExclusionText(clientInfo.exclusions), 'مستثنى:'));
   }
   if (clientInfo.exclusions?.customExclusions?.trim()) {
     leftTermsChildren.push(createCompactBullet(clientInfo.exclusions.customExclusions.trim(), 'مستثنى:'));

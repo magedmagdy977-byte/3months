@@ -30,7 +30,7 @@ import {
   getActiveScopeItemsForQuotation,
   GENERAL_OWNER_OBLIGATIONS,
   CONDITIONAL_OWNER_OBLIGATIONS,
-  EXCLUSION_CLAUSES,
+  resolveGovFeesExclusionText,
   getPaymentMilestones,
 } from '../../data/masterTemplateDefaults';
 import { createAndShareGoogleDocQuotation } from '../../lib/googleDocsExport';
@@ -216,9 +216,10 @@ export const QuotationPrintView: React.FC<QuotationPrintViewProps> = ({
   const areaDetails = getQuotationAreaDetails(clientInfo, items);
 
   // Active exclusions (سابعًا: الأعمال غير المشمولة)
+  const govFeesExclusionText = resolveGovFeesExclusionText(clientInfo.exclusions);
   const activeExclusions: string[] = [];
   if (clientInfo.exclusions?.excludeGovFees) {
-    activeExclusions.push(EXCLUSION_CLAUSES.excludeGovFees);
+    activeExclusions.push(govFeesExclusionText);
   }
   if (clientInfo.exclusions?.customExclusions?.trim()) {
     activeExclusions.push(clientInfo.exclusions.customExclusions.trim());
@@ -1144,7 +1145,7 @@ export const QuotationPrintView: React.FC<QuotationPrintViewProps> = ({
                       <div className="flex items-start gap-1 text-stone-900 font-medium">
                         <span className="text-amber-600 font-bold">•</span>
                         <span>
-                          <strong>مستثنى:</strong> {EXCLUSION_CLAUSES.excludeGovFees}
+                          <strong>مستثنى:</strong> {govFeesExclusionText}
                         </span>
                       </div>
                     )}

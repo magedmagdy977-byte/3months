@@ -124,6 +124,46 @@ export const EXCLUSION_CLAUSES = {
   excludeInsurance: 'لا يشمل العرض تكلفة التأمين ضد العيوب الخفية.',
 };
 
+export const GOV_FEES_EXCLUSION_PRESETS: Array<{ label: string; text: string }> = [
+  {
+    label: 'النص الافتراضي',
+    text: EXCLUSION_CLAUSES.excludeGovFees,
+  },
+  {
+    label: 'لا تشمل رسوم بلدي والجهات',
+    text: 'لا تشمل الأتعاب رسوم منصة بلدي أو الرسوم الحكومية أو رسوم الجهات ذات العلاقة.',
+  },
+  {
+    label: 'لا تشمل الرسوم والضريبة',
+    text: 'لا تشمل الأتعاب الرسوم الحكومية أو رسوم الجهات ذات العلاقة أو ضريبة القيمة المضافة.',
+  },
+  {
+    label: 'شاملة الرسوم الحكومية',
+    text: 'تشمل الأتعاب الرسوم الحكومية ورسوم الجهات ذات العلاقة وفق نطاق العمل الموضح.',
+  },
+];
+
+export function resolveGovFeesExclusionText(
+  exclusions?: Partial<MasterTemplateExclusions>
+): string {
+  const custom = exclusions?.customGovFeesText;
+  if (custom !== undefined && custom.trim() !== '') {
+    return custom.trim();
+  }
+  return EXCLUSION_CLAUSES.excludeGovFees;
+}
+
+export function isGovFeesExclusionCustomized(
+  exclusions?: Partial<MasterTemplateExclusions>
+): boolean {
+  const custom = exclusions?.customGovFeesText;
+  return (
+    custom !== undefined &&
+    custom.trim() !== '' &&
+    custom.trim() !== EXCLUSION_CLAUSES.excludeGovFees
+  );
+}
+
 // 4. Default bank details
 export const DEFAULT_BANK_DETAILS: BankAccountDetails = {
   bankName: 'البنك السعودي للاستثمار',
